@@ -28,8 +28,31 @@
         $implementedRoutes = [
             'entry' => 'crm.entry',
             'pending' => 'crm.pending',
+            'feedback' => 'crm.feedback',
+            'assign' => 'crm.assign',
+            'review' => 'crm.review',
+            'buscancel' => 'crm.buscancel',
+            'bcassigned' => 'crm.bcassigned',
+            'bcreport' => 'crm.bcreport',
+            'notice' => 'crm.notice',
             'report' => 'crm.report',
             'admin' => 'crm.admin.users',
+        ];
+
+        $menuBadges = [
+            'feedback' => \App\Models\CrmCase::where('status', \App\Models\CrmCase::STATUS_SOLVED)->count(),
+            'assign' => \App\Models\CrmCase::where('status', \App\Models\CrmCase::STATUS_ASSIGNED)
+                ->when($role === 'Agent', fn ($q) => $q->where('assigned_to', $user->id))
+                ->count(),
+            'review' => \App\Models\CrmCase::where('status', \App\Models\CrmCase::STATUS_REVIEW)->count()
+                + \App\Models\BusCancelTicket::where('status', \App\Models\BusCancelTicket::STATUS_RESOLVED)->count(),
+            'buscancel' => \App\Models\BusCancelTicket::where('status', \App\Models\BusCancelTicket::STATUS_NEW)->count(),
+            'bcassigned' => \App\Models\BusCancelTicket::where('status', \App\Models\BusCancelTicket::STATUS_ONGOING)
+                ->when($role === 'Agent', fn ($q) => $q->where('assigned_to', $user->id))
+                ->count(),
+            'notice' => $role === 'Agent'
+                ? \App\Models\Notice::all()->filter(fn ($n) => $n->isVisibleToAgents() && ! $n->acknowledgements()->where('user_id', $user->id)->whereNotNull('acknowledged_at')->exists())->count()
+                : 0,
         ];
         $initials = collect(explode(' ', trim($user->name)))
             ->filter()
@@ -137,16 +160,22 @@
                         </div>
                     </div>
                 @elseif(isset($implementedRoutes[$menuKey]))
+                    @php $badgeCount = $menuBadges[$menuKey] ?? 0; @endphp
                     <a
                         href="{{ route($implementedRoutes[$menuKey]) }}"
                         title="{{ $menuLabels[$menuKey] ?? $menuKey }}"
-                        :class="sidebarCollapsed ? 'justify-center px-0' : 'px-3'"
-                        class="flex items-center gap-2.5 py-2.5 rounded-xl text-sm transition {{ request()->routeIs($implementedRoutes[$menuKey]) ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 font-semibold shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white font-medium' }}"
+                        :class="sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-3'"
+                        class="flex items-center py-2.5 rounded-xl text-sm transition {{ request()->routeIs($implementedRoutes[$menuKey]) ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 font-semibold shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white font-medium' }}"
                     >
-                        <svg class="w-4 h-4 shrink-0 {{ request()->routeIs($implementedRoutes[$menuKey]) ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $menuIcons[$menuKey] ?? 'M4 6h16M4 12h16M4 18h16' }}"/>
-                        </svg>
-                        <span x-show="!sidebarCollapsed" class="whitespace-nowrap truncate">{{ $menuLabels[$menuKey] ?? $menuKey }}</span>
+                        <span class="flex items-center gap-2.5 overflow-hidden">
+                            <svg class="w-4 h-4 shrink-0 {{ request()->routeIs($implementedRoutes[$menuKey]) ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $menuIcons[$menuKey] ?? 'M4 6h16M4 12h16M4 18h16' }}"/>
+                            </svg>
+                            <span x-show="!sidebarCollapsed" class="whitespace-nowrap truncate">{{ $menuLabels[$menuKey] ?? $menuKey }}</span>
+                        </span>
+                        @if($badgeCount > 0)
+                            <span x-show="!sidebarCollapsed" class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold shrink-0">{{ $badgeCount }}</span>
+                        @endif
                     </a>
                 @else
                     <div

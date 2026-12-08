@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BusCancelLog;
+use App\Models\BusCancelTicket;
 use App\Models\CallCategory;
 use App\Models\CaseAttachment;
 use App\Models\CaseLog;
@@ -88,7 +90,7 @@ class CaseActionController extends Controller
         }
 
         $validated = $request->validate([
-            'action' => ['required', Rule::in(['note', 'ongoing', 'mark_solved', 'solved_no_feedback', 'send_to_backend', 'escalate_urgent', 'reopen'])],
+            'action' => ['required', Rule::in(['note', 'ongoing', 'mark_solved', 'solved_no_feedback', 'fb_close', 'send_to_backend', 'escalate_urgent', 'reopen'])],
             'remark' => ['required', 'string'],
             'version' => ['required', 'integer'],
             'attachments.*' => ['nullable', 'file', 'max:25600'],
@@ -190,8 +192,35 @@ class CaseActionController extends Controller
                 $crmCase->closed_at = now();
                 $logAction = 'Solved - no feedback required (Closed)';
                 $entryType = null;
+            } elseif ($action === 'fb_close') {
+                $crmCase->status = CrmCase::STATUS_CLOSED;
+                $crmCase->assigned_to = null;
+                $crmCase->closed_by = $user->id;
+                $crmCase->closed_at = now();
+                $logAction = 'Closed from Feedback (Mark Solved)';
+                $entryType = null;
             } elseif ($action === 'mark_solved') {
-                if ($role === 'Agent') {
+                if ($crmCase->status === CrmCase::STATUS_ASSIGNED) {
+                    $crmCase->feedback_at = now();
+                    $crmCase->feedback_note = $remark;
+                    if ($role === 'Agent') {
+                        $crmCase->status = CrmCase::STATUS_REVIEW;
+                        $crmCase->assigned_to = null;
+                        $crmCase->review_at = now();
+                        $crmCase->review_by = $user->id;
+                        $crmCase->review_note = $remark;
+                        $crmCase->review_from = 'Feedback call done';
+                        $logAction = 'Feedback done - sent for TL / Admin review';
+                        $entryType = 'Feedback Done';
+                    } else {
+                        $crmCase->status = CrmCase::STATUS_CLOSED;
+                        $crmCase->assigned_to = null;
+                        $crmCase->closed_by = $user->id;
+                        $crmCase->closed_at = now();
+                        $logAction = 'Feedback done - Closed';
+                        $entryType = null;
+                    }
+                } elseif ($role === 'Agent') {
                     $crmCase->status = CrmCase::STATUS_REVIEW;
                     $crmCase->assigned_to = null;
                     $crmCase->solved_by = $user->id;
@@ -214,6 +243,26 @@ class CaseActionController extends Controller
 
             $crmCase->version = $crmCase->version + 1;
             $crmCase->save();
+
+            if ($crmCase->bc_id && $crmCase->status === CrmCase::STATUS_CLOSED) {
+                $bc = BusCancelTicket::find($crmCase->bc_id);
+                if ($bc && $bc->status !== BusCancelTicket::STATUS_CLOSED) {
+                    $bc->update([
+                        'status' => BusCancelTicket::STATUS_CLOSED,
+                        'closed_by' => $user->id,
+                        'closed_at' => now(),
+                        'version' => $bc->version + 1,
+                    ]);
+                    BusCancelLog::create([
+                        'bus_cancel_ticket_id' => $bc->id,
+                        'user_id' => $user->id,
+                        'user_name' => $user->name,
+                        'user_role' => $role,
+                        'action' => 'Closed - linked Pending Call closed',
+                        'remark' => $remark,
+                    ]);
+                }
+            }
 
             $log = CaseLog::create([
                 'case_id' => $crmCase->id,

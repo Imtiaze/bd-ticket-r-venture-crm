@@ -2,12 +2,16 @@
 
 use App\Http\Controllers\AdminSetupController;
 use App\Http\Controllers\AgentPresenceController;
+use App\Http\Controllers\BusCancelController;
 use App\Http\Controllers\CallEntryController;
 use App\Http\Controllers\CallEntryReportController;
 use App\Http\Controllers\CaseActionController;
 use App\Http\Controllers\CrmPasswordController;
+use App\Http\Controllers\FeedbackController;
+use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\PendingCallsController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -51,6 +55,65 @@ Route::middleware(['auth', 'menu'])->prefix('crm')->name('crm.')->group(function
     Route::middleware('menu:pending')->group(function () {
         Route::get('/pending-calls', [PendingCallsController::class, 'index'])->name('pending');
         Route::get('/pending-calls/list', [PendingCallsController::class, 'list'])->name('pending.list');
+    });
+
+    // Feedback Calls (menu: feedback)
+    Route::middleware('menu:feedback')->group(function () {
+        Route::get('/feedback-calls', [FeedbackController::class, 'index'])->name('feedback');
+        Route::get('/feedback-calls/list', [FeedbackController::class, 'list'])->name('feedback.list');
+        Route::post('/feedback-calls/assign', [FeedbackController::class, 'assign'])->name('feedback.assign');
+    });
+
+    // Assign Call (menu: assign)
+    Route::middleware('menu:assign')->group(function () {
+        Route::get('/assign-call', [FeedbackController::class, 'assignIndex'])->name('assign');
+        Route::get('/assign-call/list', [FeedbackController::class, 'assignList'])->name('assign.list');
+        Route::post('/assign-call/{crmCase}/reassign', [FeedbackController::class, 'reassign'])->name('assign.reassign');
+    });
+
+    // Review (menu: review)
+    Route::middleware('menu:review')->group(function () {
+        Route::get('/review', [ReviewController::class, 'index'])->name('review');
+        Route::get('/review/list', [ReviewController::class, 'list'])->name('review.list');
+        Route::post('/review/cases/{crmCase}', [ReviewController::class, 'decideCase'])->name('review.case');
+        Route::post('/review/bus-cancel/{busCancelTicket}', [ReviewController::class, 'decideBusCancel'])->name('review.bc');
+    });
+
+    // Bus Cancel Update (menu: buscancel)
+    Route::middleware('menu:buscancel')->group(function () {
+        Route::get('/bus-cancel', [BusCancelController::class, 'index'])->name('buscancel');
+        Route::get('/bus-cancel/list', [BusCancelController::class, 'list'])->name('buscancel.list');
+        Route::post('/bus-cancel', [BusCancelController::class, 'store'])->name('buscancel.store');
+        Route::post('/bus-cancel/{busCancelTicket}/start', [BusCancelController::class, 'start'])->name('buscancel.start');
+    });
+
+    // Assigned Bus Cancel (menu: bcassigned)
+    Route::middleware('menu:bcassigned')->group(function () {
+        Route::get('/assigned-bus-cancel', [BusCancelController::class, 'assignedIndex'])->name('bcassigned');
+        Route::get('/assigned-bus-cancel/list', [BusCancelController::class, 'assignedList'])->name('bcassigned.list');
+    });
+
+    // Bus Cancel shared actions & report
+    Route::get('/bus-cancel/{busCancelTicket}', [BusCancelController::class, 'show'])->name('buscancel.show');
+    Route::post('/bus-cancel/{busCancelTicket}/act', [BusCancelController::class, 'act'])->name('buscancel.act');
+    Route::post('/bus-cancel/{busCancelTicket}/reassign', [BusCancelController::class, 'reassign'])->name('buscancel.reassign');
+
+    Route::middleware('menu:bcreport')->group(function () {
+        Route::get('/bus-cancel-report', [BusCancelController::class, 'reportIndex'])->name('bcreport');
+        Route::get('/bus-cancel-report/data', [BusCancelController::class, 'reportData'])->name('bcreport.data');
+        Route::get('/bus-cancel-report/export', [BusCancelController::class, 'reportExport'])->name('bcreport.export');
+    });
+
+    // Notices & Campaigns (menu: notice)
+    Route::middleware('menu:notice')->group(function () {
+        Route::get('/notices', [NoticeController::class, 'index'])->name('notice');
+        Route::get('/notices/list', [NoticeController::class, 'list'])->name('notice.list');
+        Route::post('/notices', [NoticeController::class, 'store'])->name('notice.store');
+        Route::put('/notices/{notice}', [NoticeController::class, 'update'])->name('notice.update');
+        Route::delete('/notices/{notice}', [NoticeController::class, 'destroy'])->name('notice.destroy');
+        Route::post('/notices/{notice}/acknowledge', [NoticeController::class, 'acknowledge'])->name('notice.ack');
+        Route::get('/notices/{notice}/pending-users', [NoticeController::class, 'pendingUsers'])->name('notice.pending');
+        Route::post('/notices/{notice}/remind', [NoticeController::class, 'remind'])->name('notice.remind');
     });
 
     // Call Entry Report (menu: report)

@@ -38,6 +38,7 @@ class CrmCase extends Model
         'case_number',
         'ticket_id',
         'customer_id',
+        'bc_id',
         'msisdn',
         'account_msisdn',
         'customer_name',
@@ -91,6 +92,11 @@ class CrmCase extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    public function busCancelTicket(): BelongsTo
+    {
+        return $this->belongsTo(BusCancelTicket::class, 'bc_id');
     }
 
     public function serviceType(): BelongsTo
