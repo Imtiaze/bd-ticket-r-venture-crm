@@ -27,6 +27,8 @@
         $menuLabels = \App\Models\RoleMenu::ALL_MENUS;
         $implementedRoutes = [
             'entry' => 'crm.entry',
+            'pending' => 'crm.pending',
+            'report' => 'crm.report',
             'admin' => 'crm.admin.users',
         ];
         $initials = collect(explode(' ', trim($user->name)))

@@ -13,8 +13,9 @@ use Illuminate\Validation\Rule;
 
 class CaseActionController extends Controller
 {
-    public function show(CrmCase $crmCase): JsonResponse
+    public function show(Request $request, CrmCase $crmCase): JsonResponse
     {
+        $role = $request->user()->primaryRoleName();
         $crmCase->load([
             'serviceType',
             'callReason',
@@ -51,8 +52,13 @@ class CaseActionController extends Controller
                 'display_status' => $crmCase->displayStatus(),
                 'is_urgent' => $crmCase->is_urgent,
                 'version' => $crmCase->version,
-                'can_reopen' => in_array($crmCase->status, [CrmCase::STATUS_SOLVED, CrmCase::STATUS_CLOSED], true),
-                'is_open' => $crmCase->isOpen(),
+                'can_reopen' => $role !== 'Client' && in_array($crmCase->status, [CrmCase::STATUS_SOLVED, CrmCase::STATUS_CLOSED], true),
+                'is_open' => $role !== 'Client' && $crmCase->isOpen(),
+                'can_ongoing' => in_array($role, ['Backend', 'TL', 'Admin'], true) && $crmCase->isOpen(),
+                'can_solved_no_feedback' => in_array($role, ['Backend', 'TL', 'Admin'], true) && $crmCase->isOpen(),
+                'can_send_to_backend' => $role !== 'Client' && $role !== 'Backend' && $crmCase->isOpen(),
+                'can_escalate_urgent' => $role === 'Agent' && $crmCase->isOpen() && ! $crmCase->is_urgent,
+                'is_read_only' => $role === 'Client',
             ],
             'logs' => $crmCase->logs->sortByDesc('id')->values()->map(fn (CaseLog $l) => [
                 'id' => $l->id,
@@ -82,7 +88,7 @@ class CaseActionController extends Controller
         }
 
         $validated = $request->validate([
-            'action' => ['required', Rule::in(['note', 'mark_solved', 'send_to_backend', 'escalate_urgent', 'reopen'])],
+            'action' => ['required', Rule::in(['note', 'ongoing', 'mark_solved', 'solved_no_feedback', 'send_to_backend', 'escalate_urgent', 'reopen'])],
             'remark' => ['required', 'string'],
             'version' => ['required', 'integer'],
             'attachments.*' => ['nullable', 'file', 'max:25600'],
@@ -170,6 +176,20 @@ class CaseActionController extends Controller
                 $crmCase->hop_started_at = now();
                 $logAction = 'Sent to Backend';
                 $entryType = 'Sent to Backend';
+            } elseif ($action === 'ongoing') {
+                $crmCase->status = CrmCase::STATUS_ONGOING;
+                $crmCase->dept_remark = $remark;
+                $logAction = 'Status -> Ongoing';
+                $entryType = null;
+            } elseif ($action === 'solved_no_feedback') {
+                $crmCase->status = CrmCase::STATUS_CLOSED;
+                $crmCase->assigned_to = null;
+                $crmCase->solved_by = $user->id;
+                $crmCase->dept_remark = $remark;
+                $crmCase->closed_by = $user->id;
+                $crmCase->closed_at = now();
+                $logAction = 'Solved - no feedback required (Closed)';
+                $entryType = null;
             } elseif ($action === 'mark_solved') {
                 if ($role === 'Agent') {
                     $crmCase->status = CrmCase::STATUS_REVIEW;
@@ -233,5 +253,17 @@ class CaseActionController extends Controller
             'status' => $updated->displayStatus(),
             'version' => $updated->version,
         ]);
+    }
+
+    public function ackUrgent(Request $request, CrmCase $crmCase): JsonResponse
+    {
+        $user = $request->user();
+        $acks = $crmCase->urgent_acks ?? [];
+        if (! in_array($user->id, $acks, true)) {
+            $acks[] = $user->id;
+            $crmCase->forceFill(['urgent_acks' => $acks])->save();
+        }
+
+        return response()->json(['message' => 'Urgent alert acknowledged.']);
     }
 }

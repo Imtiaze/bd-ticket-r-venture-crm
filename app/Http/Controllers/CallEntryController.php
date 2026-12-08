@@ -154,7 +154,7 @@ class CallEntryController extends Controller
                         'gender' => $validated['gender'],
                     ]
                 );
-                if ($validated['customer_name'] && $customer->name !== $validated['customer_name']) {
+                if (! empty($validated['customer_name']) && $customer->name !== $validated['customer_name']) {
                     $customer->update(['name' => $validated['customer_name']]);
                 }
             }

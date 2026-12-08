@@ -3,8 +3,10 @@
 use App\Http\Controllers\AdminSetupController;
 use App\Http\Controllers\AgentPresenceController;
 use App\Http\Controllers\CallEntryController;
+use App\Http\Controllers\CallEntryReportController;
 use App\Http\Controllers\CaseActionController;
 use App\Http\Controllers\CrmPasswordController;
+use App\Http\Controllers\PendingCallsController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +23,9 @@ Route::get('/dashboard', function (Request $request) {
 
     if (in_array('entry', $allowed, true)) {
         return redirect()->route('crm.entry');
+    }
+    if (in_array('pending', $allowed, true)) {
+        return redirect()->route('crm.pending');
     }
     if (in_array('admin', $allowed, true)) {
         return redirect()->route('crm.admin.users');
@@ -42,9 +47,23 @@ Route::middleware(['auth', 'menu'])->prefix('crm')->name('crm.')->group(function
         Route::post('/call-entry', [CallEntryController::class, 'store'])->name('entry.store');
     });
 
+    // Pending Calls (menu: pending)
+    Route::middleware('menu:pending')->group(function () {
+        Route::get('/pending-calls', [PendingCallsController::class, 'index'])->name('pending');
+        Route::get('/pending-calls/list', [PendingCallsController::class, 'list'])->name('pending.list');
+    });
+
+    // Call Entry Report (menu: report)
+    Route::middleware('menu:report')->group(function () {
+        Route::get('/call-entry-report', [CallEntryReportController::class, 'index'])->name('report');
+        Route::get('/call-entry-report/data', [CallEntryReportController::class, 'data'])->name('report.data');
+        Route::get('/call-entry-report/export', [CallEntryReportController::class, 'export'])->name('report.export');
+    });
+
     // Case View & Actions
     Route::get('/cases/{crmCase}', [CaseActionController::class, 'show'])->name('cases.show');
     Route::post('/cases/{crmCase}/act', [CaseActionController::class, 'act'])->name('cases.act');
+    Route::post('/cases/{crmCase}/ack-urgent', [CaseActionController::class, 'ackUrgent'])->name('cases.ack-urgent');
 
     // Administrative Setup (menu: admin)
     Route::middleware('menu:admin')->prefix('admin')->name('admin.')->group(function () {
