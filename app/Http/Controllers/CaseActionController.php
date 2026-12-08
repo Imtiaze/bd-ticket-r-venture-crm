@@ -1,0 +1,237 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\CallCategory;
+use App\Models\CaseAttachment;
+use App\Models\CaseLog;
+use App\Models\CrmCase;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+
+class CaseActionController extends Controller
+{
+    public function show(CrmCase $crmCase): JsonResponse
+    {
+        $crmCase->load([
+            'serviceType',
+            'callReason',
+            'category',
+            'fcrDownReason',
+            'creator',
+            'assignee',
+            'solver',
+            'logs.attachments',
+        ]);
+
+        return response()->json([
+            'case' => [
+                'id' => $crmCase->id,
+                'case_number' => $crmCase->case_number,
+                'ticket_id' => $crmCase->ticket_id,
+                'msisdn' => $crmCase->msisdn,
+                'account_msisdn' => $crmCase->account_msisdn,
+                'customer_name' => $crmCase->customer_name,
+                'service_type_id' => $crmCase->service_type_id,
+                'service_type' => $crmCase->serviceType?->name,
+                'call_type' => $crmCase->call_type,
+                'channel' => $crmCase->channel,
+                'call_reason_id' => $crmCase->call_reason_id,
+                'call_reason' => $crmCase->callReason?->name,
+                'category_id' => $crmCase->category_id,
+                'category' => $crmCase->category?->name,
+                'fcr' => $crmCase->fcr,
+                'fcr_down_reason_id' => $crmCase->fcr_down_reason_id,
+                'gender' => $crmCase->gender,
+                'mood' => $crmCase->mood,
+                'operator_name' => $crmCase->operator_name,
+                'status' => $crmCase->status,
+                'display_status' => $crmCase->displayStatus(),
+                'is_urgent' => $crmCase->is_urgent,
+                'version' => $crmCase->version,
+                'can_reopen' => in_array($crmCase->status, [CrmCase::STATUS_SOLVED, CrmCase::STATUS_CLOSED], true),
+                'is_open' => $crmCase->isOpen(),
+            ],
+            'logs' => $crmCase->logs->sortByDesc('id')->values()->map(fn (CaseLog $l) => [
+                'id' => $l->id,
+                'action' => $l->action,
+                'entry_type' => $l->entry_type,
+                'remark' => $l->remark,
+                'user_name' => $l->user_name,
+                'user_role' => $l->user_role,
+                'created_at_dhaka' => $l->created_at->timezone('Asia/Dhaka')->format('d M Y, H:i'),
+                'attachments' => $l->attachments->map(fn (CaseAttachment $a) => [
+                    'id' => $a->id,
+                    'name' => $a->original_name,
+                    'url' => $a->url(),
+                    'is_image' => $a->isImage(),
+                ]),
+            ]),
+        ]);
+    }
+
+    public function act(Request $request, CrmCase $crmCase): JsonResponse
+    {
+        $user = $request->user();
+        $role = $user->primaryRoleName();
+
+        if ($role === 'Client') {
+            return response()->json(['message' => 'Client users have read-only access.'], 403);
+        }
+
+        $validated = $request->validate([
+            'action' => ['required', Rule::in(['note', 'mark_solved', 'send_to_backend', 'escalate_urgent', 'reopen'])],
+            'remark' => ['required', 'string'],
+            'version' => ['required', 'integer'],
+            'attachments.*' => ['nullable', 'file', 'max:25600'],
+        ]);
+
+        if ((int) $validated['version'] !== (int) $crmCase->version) {
+            return response()->json([
+                'message' => 'This case was updated by another user. Please refresh the case before saving.',
+            ], 409);
+        }
+
+        $action = $validated['action'];
+        $remark = trim($validated['remark']);
+
+        // Agents updating entry details on reopen, send_to_backend, mark_solved, or note
+        $entryDetails = null;
+        if ($role === 'Agent' && in_array($action, ['note', 'mark_solved', 'send_to_backend', 'reopen'], true) && $request->filled('service_type_id')) {
+            $entryDetails = $request->validate([
+                'service_type_id' => ['required', 'exists:service_types,id'],
+                'call_type' => ['required', Rule::in(CrmCase::CALL_TYPES)],
+                'channel' => ['nullable', Rule::requiredIf(fn () => $request->input('call_type') === 'Query Management'), Rule::in(CrmCase::CHANNELS)],
+                'call_reason_id' => ['required', 'exists:call_reasons,id'],
+                'category_id' => ['required', 'exists:call_categories,id'],
+                'fcr' => ['required', Rule::in(['Yes', 'No'])],
+                'fcr_down_reason_id' => ['nullable', Rule::requiredIf(fn () => $request->input('fcr') === 'No'), 'exists:fcr_down_reasons,id'],
+                'gender' => ['required', Rule::in(CrmCase::GENDERS)],
+                'mood' => ['required', Rule::in(CrmCase::MOODS)],
+                'operator_name' => ['nullable', 'string', 'max:120'],
+            ]);
+
+            $catValid = CallCategory::where('id', $entryDetails['category_id'])
+                ->where('is_active', true)
+                ->where('call_type', $entryDetails['call_type'])
+                ->where('call_reason_id', $entryDetails['call_reason_id'])
+                ->exists();
+
+            if (! $catValid) {
+                return response()->json(['message' => 'Selected Category is invalid for the Call Type and Reason.'], 422);
+            }
+        }
+
+        $updated = DB::transaction(function () use ($crmCase, $user, $role, $action, $remark, $entryDetails, $request) {
+            $oldValues = ['status' => $crmCase->status];
+            if ($entryDetails) {
+                $oldValues['category_id'] = $crmCase->category_id;
+                $oldValues['fcr'] = $crmCase->fcr;
+                $oldValues['mood'] = $crmCase->mood;
+
+                $crmCase->fill([
+                    'service_type_id' => $entryDetails['service_type_id'],
+                    'call_type' => $entryDetails['call_type'],
+                    'channel' => $entryDetails['call_type'] === 'Query Management' ? $entryDetails['channel'] : null,
+                    'call_reason_id' => $entryDetails['call_reason_id'],
+                    'category_id' => $entryDetails['category_id'],
+                    'fcr' => $entryDetails['fcr'],
+                    'fcr_down_reason_id' => $entryDetails['fcr'] === 'No' ? $entryDetails['fcr_down_reason_id'] : null,
+                    'gender' => $entryDetails['gender'],
+                    'mood' => $entryDetails['mood'],
+                    'operator_name' => $entryDetails['operator_name'] ?? null,
+                ]);
+            }
+
+            $logAction = 'Remark';
+            $entryType = 'Remark';
+
+            if ($action === 'escalate_urgent') {
+                $crmCase->is_urgent = true;
+                $crmCase->urgent_by = $user->id;
+                $crmCase->urgent_at = now();
+                $crmCase->urgent_reason = $remark;
+                $crmCase->urgent_acks = [];
+                $logAction = 'ESCALATED - URGENT';
+                $entryType = null;
+            } elseif ($action === 'reopen') {
+                $crmCase->status = CrmCase::STATUS_NOT_SOLVED;
+                $crmCase->is_not_solved = true;
+                $crmCase->assigned_to = null;
+                $crmCase->hop_started_at = now();
+                $logAction = 'Reopened';
+                $entryType = 'Reopened';
+            } elseif ($action === 'send_to_backend') {
+                $crmCase->status = CrmCase::STATUS_NOT_SOLVED;
+                $crmCase->is_not_solved = true;
+                $crmCase->assigned_to = null;
+                $crmCase->hop_started_at = now();
+                $logAction = 'Sent to Backend';
+                $entryType = 'Sent to Backend';
+            } elseif ($action === 'mark_solved') {
+                if ($role === 'Agent') {
+                    $crmCase->status = CrmCase::STATUS_REVIEW;
+                    $crmCase->assigned_to = null;
+                    $crmCase->solved_by = $user->id;
+                    $crmCase->dept_remark = $remark;
+                    $crmCase->review_at = now();
+                    $crmCase->review_by = $user->id;
+                    $crmCase->review_note = $remark;
+                    $crmCase->review_from = 'Marked Solved by agent';
+                    $logAction = 'Marked Solved by agent - sent for TL / Admin review';
+                    $entryType = 'Marked Solved';
+                } else {
+                    $crmCase->status = CrmCase::STATUS_SOLVED;
+                    $crmCase->assigned_to = null;
+                    $crmCase->solved_by = $user->id;
+                    $crmCase->dept_remark = $remark;
+                    $logAction = 'Status -> Solved';
+                    $entryType = null;
+                }
+            }
+
+            $crmCase->version = $crmCase->version + 1;
+            $crmCase->save();
+
+            $log = CaseLog::create([
+                'case_id' => $crmCase->id,
+                'user_id' => $user->id,
+                'user_name' => $user->name,
+                'user_role' => $role,
+                'action' => $logAction,
+                'entry_type' => $entryType,
+                'old_value' => $oldValues,
+                'new_value' => ['status' => $crmCase->status],
+                'snapshot' => $entryDetails ? array_merge($entryDetails, ['status' => $crmCase->status]) : null,
+                'remark' => $remark,
+            ]);
+
+            if ($request->hasFile('attachments')) {
+                foreach ($request->file('attachments') as $file) {
+                    $path = $file->store('case-attachments/'.now()->format('Y/m'), 'public');
+                    CaseAttachment::create([
+                        'attachable_type' => CrmCase::class,
+                        'attachable_id' => $crmCase->id,
+                        'case_log_id' => $log->id,
+                        'uploaded_by' => $user->id,
+                        'disk' => 'public',
+                        'path' => $path,
+                        'original_name' => $file->getClientOriginalName(),
+                        'mime_type' => $file->getMimeType(),
+                        'size' => $file->getSize(),
+                    ]);
+                }
+            }
+
+            return $crmCase;
+        });
+
+        return response()->json([
+            'message' => 'Case updated successfully.',
+            'status' => $updated->displayStatus(),
+            'version' => $updated->version,
+        ]);
+    }
+}
