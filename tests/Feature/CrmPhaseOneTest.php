@@ -65,6 +65,18 @@ test('rbac blocks agent from admin setup and allows admin', function () {
     $this->actingAs($admin)
         ->get(route('crm.admin.users'))
         ->assertOk();
+
+    foreach ([
+        'crm.entry',
+        'crm.admin.groups',
+        'crm.admin.service-types',
+        'crm.admin.categories',
+        'crm.admin.reasons',
+        'crm.admin.fcr-reasons',
+        'crm.admin.sla-settings',
+    ] as $routeName) {
+        $this->actingAs($admin)->get(route($routeName))->assertOk();
+    }
 });
 
 test('call entry validates query management channel, fcr down reason, and generates ticket number', function () {
