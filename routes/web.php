@@ -6,7 +6,10 @@ use App\Http\Controllers\BusCancelController;
 use App\Http\Controllers\CallEntryController;
 use App\Http\Controllers\CallEntryReportController;
 use App\Http\Controllers\CaseActionController;
+use App\Http\Controllers\CaseTrackController;
 use App\Http\Controllers\CrmPasswordController;
+use App\Http\Controllers\DailyCallReportController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\PendingCallsController;
@@ -25,6 +28,9 @@ Route::get('/dashboard', function (Request $request) {
     $user = $request->user();
     $allowed = $user->allowedMenus();
 
+    if (in_array('live', $allowed, true)) {
+        return redirect()->route('crm.live');
+    }
     if (in_array('entry', $allowed, true)) {
         return redirect()->route('crm.entry');
     }
@@ -121,6 +127,35 @@ Route::middleware(['auth', 'menu'])->prefix('crm')->name('crm.')->group(function
         Route::get('/call-entry-report', [CallEntryReportController::class, 'index'])->name('report');
         Route::get('/call-entry-report/data', [CallEntryReportController::class, 'data'])->name('report.data');
         Route::get('/call-entry-report/export', [CallEntryReportController::class, 'export'])->name('report.export');
+    });
+
+    // Agent Dashboard (menu: adash)
+    Route::middleware('menu:adash')->group(function () {
+        Route::get('/agent-dashboard', [DashboardController::class, 'agent'])->name('adash');
+        Route::get('/agent-dashboard/data', [DashboardController::class, 'agentData'])->name('adash.data');
+    });
+
+    // Live Dashboard (menu: live - TL, Admin, Client)
+    Route::middleware('menu:live')->group(function () {
+        Route::get('/live-dashboard', [DashboardController::class, 'live'])->name('live');
+        Route::get('/live-dashboard/data', [DashboardController::class, 'liveData'])->name('live.data');
+        Route::get('/live-dashboard/export-3m', [DashboardController::class, 'exportThreeMonths'])->name('live.export-3m');
+    });
+
+    // Daily Call Center Report (menu: dcr)
+    Route::middleware('menu:dcr')->group(function () {
+        Route::get('/daily-call-report', [DailyCallReportController::class, 'index'])->name('dcr');
+        Route::get('/daily-call-report/data', [DailyCallReportController::class, 'data'])->name('dcr.data');
+        Route::post('/daily-call-report/upload', [DailyCallReportController::class, 'upload'])->name('dcr.upload');
+        Route::get('/daily-call-report/sample', [DailyCallReportController::class, 'sample'])->name('dcr.sample');
+        Route::get('/daily-call-report/export', [DailyCallReportController::class, 'export'])->name('dcr.export');
+    });
+
+    // Case Track View (menu: ctrack)
+    Route::middleware('menu:ctrack')->group(function () {
+        Route::get('/case-track', [CaseTrackController::class, 'index'])->name('ctrack');
+        Route::get('/case-track/search', [CaseTrackController::class, 'search'])->name('ctrack.search');
+        Route::get('/case-track/{type}/{id}/excel', [CaseTrackController::class, 'exportExcel'])->name('ctrack.excel');
     });
 
     // Case View & Actions

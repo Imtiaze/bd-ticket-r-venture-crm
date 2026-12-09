@@ -26,6 +26,7 @@
         $allowedMenus = $user->allowedMenus();
         $menuLabels = \App\Models\RoleMenu::ALL_MENUS;
         $implementedRoutes = [
+            'live' => 'crm.live',
             'entry' => 'crm.entry',
             'pending' => 'crm.pending',
             'feedback' => 'crm.feedback',
@@ -35,7 +36,10 @@
             'bcassigned' => 'crm.bcassigned',
             'bcreport' => 'crm.bcreport',
             'notice' => 'crm.notice',
+            'adash' => 'crm.adash',
             'report' => 'crm.report',
+            'dcr' => 'crm.dcr',
+            'ctrack' => 'crm.ctrack',
             'admin' => 'crm.admin.users',
         ];
 
