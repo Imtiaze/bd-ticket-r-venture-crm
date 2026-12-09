@@ -246,7 +246,7 @@
                         type="button"
                         @click="toggleOnline()"
                         :class="isOnline ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30 hover:bg-emerald-100' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'"
-                        class="border px-3 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-2"
+                        class="cursor-pointer border px-3 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-2"
                     >
                         <span class="w-2 h-2 rounded-full" :class="isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'"></span>
                         <span x-text="isOnline ? 'Online · Active' : 'Offline · Go Online'"></span>
@@ -411,7 +411,7 @@
                     @if($role === 'Agent')
                     setInterval(() => {
                         if (this.isOnline) {
-                            fetch(@json(route('crm.presence.heartbeat')), {
+                            fetch(@json(route('crm.presence.heartbeat', [], false)), {
                                 method: 'POST',
                                 headers: {
                                     'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
@@ -424,17 +424,25 @@
                 },
 
                 async toggleOnline() {
-                    const res = await fetch(@json(route('crm.presence.toggle')), {
-                        method: 'POST',
-                        headers: {
-                            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
-                            'Accept': 'application/json'
+                    try {
+                        const res = await fetch(@json(route('crm.presence.toggle', [], false)), {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                                'Accept': 'application/json'
+                            }
+                        });
+                        if (!res.ok) {
+                            const err = await res.json().catch(() => ({}));
+                            window.crmToast(err.message || 'Unable to update online status', 'error');
+                            return;
                         }
-                    });
-                    if (res.ok) {
                         const data = await res.json();
                         this.isOnline = data.is_online;
                         window.crmToast(this.isOnline ? 'You are now Online' : 'You are now Offline');
+                        window.dispatchEvent(new CustomEvent('crm:presence-changed', { detail: { is_online: this.isOnline } }));
+                    } catch (e) {
+                        window.crmToast('Network error updating online status', 'error');
                     }
                 },
 

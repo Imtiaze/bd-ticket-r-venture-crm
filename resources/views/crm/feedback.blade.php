@@ -168,7 +168,10 @@
                 modalLogs: [],
                 modalNote: '',
 
-                init() { this.fetchList(); },
+                init() {
+                    this.fetchList();
+                    window.addEventListener('crm:presence-changed', () => this.fetchList());
+                },
 
                 async fetchList() {
                     const res = await fetch(@json(route('crm.feedback.list')), { headers: { 'Accept': 'application/json' } });

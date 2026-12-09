@@ -145,7 +145,10 @@
                 logs: [],
                 note: '',
 
-                init() { this.fetchList(1); },
+                init() {
+                    this.fetchList(1);
+                    window.addEventListener('crm:presence-changed', () => this.fetchList(this.meta.current_page));
+                },
 
                 async fetchList(page = 1) {
                     const params = new URLSearchParams({ q: this.q, page });
