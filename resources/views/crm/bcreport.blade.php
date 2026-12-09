@@ -12,7 +12,7 @@
                     <option value="Closed">Closed</option>
                 </select>
             </div>
-            <a href="{{ route('crm.bcreport.export') }}" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm">
+            <a href="{{ route('crm.bcreport.export') }}" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-xl shadow-sm">
                 Download (Excel .xlsx)
             </a>
         </div>
@@ -22,15 +22,15 @@
                 <table class="min-w-full text-xs">
                     <thead class="bg-slate-50 border-b border-slate-200 uppercase tracking-wider text-slate-500">
                         <tr>
-                            <th class="px-3 py-3 text-left font-semibold">CRM Ticket ID</th>
-                            <th class="px-3 py-3 text-left font-semibold">Ticket ID</th>
-                            <th class="px-3 py-3 text-left font-semibold">Instruction</th>
-                            <th class="px-3 py-3 text-left font-semibold">Posted By / At</th>
-                            <th class="px-3 py-3 text-left font-semibold">Status</th>
-                            <th class="px-3 py-3 text-left font-semibold">Agent</th>
-                            <th class="px-3 py-3 text-left font-semibold">Resolved By / At</th>
-                            <th class="px-3 py-3 text-left font-semibold">Closed By / At</th>
-                            <th class="px-3 py-3 text-left font-semibold">Last Remark</th>
+                            <th class="px-3 py-3 text-left font-normal">CRM Ticket ID</th>
+                            <th class="px-3 py-3 text-left font-normal">Ticket ID</th>
+                            <th class="px-3 py-3 text-left font-normal">Instruction</th>
+                            <th class="px-3 py-3 text-left font-normal">Posted By / At</th>
+                            <th class="px-3 py-3 text-left font-normal">Status</th>
+                            <th class="px-3 py-3 text-left font-normal">Agent</th>
+                            <th class="px-3 py-3 text-left font-normal">Resolved By / At</th>
+                            <th class="px-3 py-3 text-left font-normal">Closed By / At</th>
+                            <th class="px-3 py-3 text-left font-normal">Last Remark</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -39,7 +39,7 @@
                         </template>
                         <template x-for="r in rows" :key="r.id">
                             <tr class="hover:bg-slate-50/80">
-                                <td class="px-3 py-2.5 font-mono font-semibold text-slate-900" x-text="r.crm_ticket_id"></td>
+                                <td class="px-3 py-2.5 font-mono font-medium text-slate-900" x-text="r.crm_ticket_id"></td>
                                 <td class="px-3 py-2.5 font-mono font-semibold" x-text="r.ticket_id"></td>
                                 <td class="px-3 py-2.5 max-w-xs whitespace-pre-wrap" x-text="r.instruction"></td>
                                 <td class="px-3 py-2.5"><div x-text="r.posted_by"></div><div class="text-slate-500" x-text="r.posted_at"></div></td>

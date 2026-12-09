@@ -26,15 +26,29 @@ class MasterDataSeeder extends Seeder
         }
 
         $categories = [
+            // Inbound
             ['Refund delay', 'Inbound', 'Complain', 'RD'],
             ['Bus not arrived', 'Inbound', 'Complain', 'BN'],
             ['Wrong seat', 'Inbound', 'Complain', 'WS'],
+            ['Driver / Staff behaviour', 'Inbound', 'Complain', 'DB'],
             ['Payment failed', 'Inbound', 'Query', 'PF'],
-            ['Ticket cancel request', 'Outbound', 'Request', 'TC'],
+            ['Bus schedule & fare query', 'Inbound', 'Query', 'BS'],
+            ['Boarding point query', 'Inbound', 'Query', 'BP'],
             ['Ticket cancel request', 'Inbound', 'Request', 'TC'],
+            ['Reschedule / Date change', 'Inbound', 'Request', 'RC'],
+            // Outbound
+            ['Ticket cancel request', 'Outbound', 'Request', 'TC'],
+            ['Refund confirmation', 'Outbound', 'Request', 'RF'],
+            ['Bus cancel notification', 'Outbound', 'Query', 'BC'],
+            ['Schedule change info', 'Outbound', 'Query', 'SC'],
+            ['Customer feedback complaint', 'Outbound', 'Complain', 'FC'],
+            // Query Management
             ['Seat plan query', 'Query Management', 'Query', 'SP'],
             ['Bus schedule query', 'Query Management', 'Query', 'BS'],
+            ['Ticket cancel request', 'Query Management', 'Request', 'TC'],
+            ['Refund status request', 'Query Management', 'Request', 'RS'],
             ['Promo code issue', 'Query Management', 'Complain', 'PC'],
+            ['Payment / booking issue', 'Query Management', 'Complain', 'PB'],
         ];
 
         foreach ($categories as [$name, $callType, $reasonName, $prefix]) {

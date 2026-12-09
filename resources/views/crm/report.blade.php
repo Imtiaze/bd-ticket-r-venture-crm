@@ -3,21 +3,21 @@
         <!-- Filters Card -->
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4">
             <div>
-                <h2 class="text-base font-bold text-slate-900">Call Entry Report</h2>
+                <h2 class="text-base font-medium text-slate-900">Call Entry Report</h2>
                 <p class="text-xs text-slate-500">Every new entry, reopen, send to Backend, agent Mark Solved, and feedback close is a separate row (see Entry Type) with the agent's own remark.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">From Date</label>
+                    <label class="block text-xs font-normal text-slate-700 mb-1">From Date</label>
                     <input type="text" x-ref="fromPicker" x-model="filters.from" placeholder="YYYY-MM-DD" class="w-full rounded-xl border-slate-200 text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">To Date</label>
+                    <label class="block text-xs font-normal text-slate-700 mb-1">To Date</label>
                     <input type="text" x-ref="toPicker" x-model="filters.to" placeholder="YYYY-MM-DD" class="w-full rounded-xl border-slate-200 text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Call Type</label>
+                    <label class="block text-xs font-normal text-slate-700 mb-1">Call Type</label>
                     <x-ui.select
                         model="filters.call_type"
                         placeholder="All Call Types"
@@ -25,7 +25,7 @@
                     />
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Call Reason</label>
+                    <label class="block text-xs font-normal text-slate-700 mb-1">Call Reason</label>
                     <x-ui.select
                         model="filters.call_reason_id"
                         placeholder="All Call Reasons"
@@ -33,7 +33,7 @@
                     />
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+                    <label class="block text-xs font-normal text-slate-700 mb-1">Category</label>
                     <x-ui.select
                         model="filters.category_name"
                         placeholder="All Categories"
@@ -41,7 +41,7 @@
                     />
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                    <label class="block text-xs font-normal text-slate-700 mb-1">Status</label>
                     <x-ui.select
                         model="filters.status"
                         placeholder="All Statuses"
@@ -49,7 +49,7 @@
                     />
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Agent</label>
+                    <label class="block text-xs font-normal text-slate-700 mb-1">Agent</label>
                     <x-ui.select
                         model="filters.agent_id"
                         placeholder="All Agents"
@@ -57,19 +57,19 @@
                     />
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Search Text</label>
+                    <label class="block text-xs font-normal text-slate-700 mb-1">Search Text</label>
                     <input type="text" x-model="filters.q" @keydown.enter.prevent="fetchReport(1)" placeholder="MSISDN / Ticket ID / Remarks" class="w-full rounded-xl border-slate-200 text-sm">
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <button type="button" @click="fetchReport(1)" class="px-6 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                <button type="button" @click="fetchReport(1)" class="px-6 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs font-medium rounded-xl shadow-sm transition">
                     Filter
                 </button>
-                <button type="button" @click="clearFilters()" class="px-5 py-2 border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold rounded-xl">
+                <button type="button" @click="clearFilters()" class="px-5 py-2 border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium rounded-xl">
                     Clear
                 </button>
-                <a :href="exportUrl()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                <a :href="exportUrl()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-xl shadow-sm transition">
                     Download (Excel .xlsx)
                 </a>
             </div>
@@ -78,7 +78,7 @@
         <!-- Report Table -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
-                <span class="text-sm font-bold text-slate-900">Report Rows</span>
+                <span class="text-sm font-normal text-slate-900">Report Rows</span>
                 <span class="text-xs text-slate-500" x-text="meta.total + ' row(s)'"></span>
             </div>
 
@@ -86,20 +86,20 @@
                 <table class="min-w-full text-xs">
                     <thead class="bg-slate-50 border-b border-slate-200 uppercase tracking-wider text-slate-500">
                         <tr>
-                            <th class="px-3 py-3 text-left font-semibold">Date Time</th>
-                            <th class="px-3 py-3 text-left font-semibold">Ticket Number</th>
-                            <th class="px-3 py-3 text-left font-semibold">Entry Type</th>
-                            <th class="px-3 py-3 text-left font-semibold">MSISDN</th>
-                            <th class="px-3 py-3 text-left font-semibold">Ticket ID</th>
-                            <th class="px-3 py-3 text-left font-semibold">Service</th>
-                            <th class="px-3 py-3 text-left font-semibold">Call Type</th>
-                            <th class="px-3 py-3 text-left font-semibold">Reason</th>
-                            <th class="px-3 py-3 text-left font-semibold">Category</th>
-                            <th class="px-3 py-3 text-left font-semibold">Remarks</th>
-                            <th class="px-3 py-3 text-left font-semibold">Agent</th>
-                            <th class="px-3 py-3 text-left font-semibold">FCR</th>
-                            <th class="px-3 py-3 text-left font-semibold">Mood</th>
-                            <th class="px-3 py-3 text-left font-semibold">Status</th>
+                            <th class="px-3 py-3 text-left font-normal">Date Time</th>
+                            <th class="px-3 py-3 text-left font-normal">Ticket Number</th>
+                            <th class="px-3 py-3 text-left font-normal">Entry Type</th>
+                            <th class="px-3 py-3 text-left font-normal">MSISDN</th>
+                            <th class="px-3 py-3 text-left font-normal">Ticket ID</th>
+                            <th class="px-3 py-3 text-left font-normal">Service</th>
+                            <th class="px-3 py-3 text-left font-normal">Call Type</th>
+                            <th class="px-3 py-3 text-left font-normal">Reason</th>
+                            <th class="px-3 py-3 text-left font-normal">Category</th>
+                            <th class="px-3 py-3 text-left font-normal">Remarks</th>
+                            <th class="px-3 py-3 text-left font-normal">Agent</th>
+                            <th class="px-3 py-3 text-left font-normal">FCR</th>
+                            <th class="px-3 py-3 text-left font-normal">Mood</th>
+                            <th class="px-3 py-3 text-left font-normal">Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -109,8 +109,8 @@
                         <template x-for="r in rows" :key="r.id">
                             <tr class="hover:bg-slate-50/80">
                                 <td class="px-3 py-2.5 whitespace-nowrap text-slate-600" x-text="r.date_time"></td>
-                                <td class="px-3 py-2.5 font-mono font-semibold text-slate-900" x-text="r.case_number"></td>
-                                <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold" x-text="r.entry_type"></span></td>
+                                <td class="px-3 py-2.5 font-mono font-medium text-slate-900" x-text="r.case_number"></td>
+                                <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-normal" x-text="r.entry_type"></span></td>
                                 <td class="px-3 py-2.5" x-text="r.msisdn"></td>
                                 <td class="px-3 py-2.5" x-text="r.ticket_id || '-'"></td>
                                 <td class="px-3 py-2.5" x-text="r.service_type"></td>
@@ -129,8 +129,8 @@
             </div>
 
             <div x-show="meta.last_page > 1" class="px-5 py-3 border-t border-slate-100 flex items-center justify-end gap-2">
-                <button type="button" :disabled="meta.current_page <= 1" @click="fetchReport(meta.current_page - 1)" class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-semibold disabled:opacity-40">Prev</button>
-                <span class="text-xs text-slate-600 font-medium" x-text="'Page ' + meta.current_page + ' of ' + meta.last_page"></span>
+                <button type="button" :disabled="meta.current_page <= 1" @click="fetchReport(meta.current_page - 1)" class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-medium disabled:opacity-40">Prev</button>
+                <span class="text-xs text-slate-600 font-normal" x-text="'Page ' + meta.current_page + ' of ' + meta.last_page"></span>
                 <button type="button" :disabled="meta.current_page >= meta.last_page" @click="fetchReport(meta.current_page + 1)" class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-semibold disabled:opacity-40">Next</button>
             </div>
         </div>

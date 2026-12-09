@@ -24,9 +24,9 @@
         type="button"
         @if($id) id="{{ $id }}" @endif
         @click="open = !open"
-        class="w-full flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900 hover:bg-white dark:hover:bg-slate-800 px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition {{ $triggerClass }}"
+        class="w-full h-9 flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900 hover:bg-white dark:hover:bg-slate-800 px-3 text-sm font-normal text-left focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition {{ $triggerClass }}"
     >
-        <span :class="selectedLabel() ? 'text-slate-900 dark:text-slate-100 font-medium' : 'text-slate-400 dark:text-slate-500'" x-text="selectedLabel() || {{ Js::from($placeholder) }}"></span>
+        <span :class="selectedLabel() ? 'text-slate-900 dark:text-slate-100 font-normal' : 'text-slate-400/80 dark:text-slate-600 font-light'" x-text="selectedLabel() || {{ Js::from($placeholder) }}"></span>
         <svg :class="open ? 'rotate-180 text-slate-600 dark:text-slate-300' : 'text-slate-400'" class="w-4 h-4 shrink-0 transition-transform duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
         </svg>
@@ -47,7 +47,7 @@
             <button
                 type="button"
                 @click="{{ $model }} = opt.value; open = false"
-                :class="String({{ $model }} ?? '') === opt.value ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'"
+                :class="String({{ $model }} ?? '') === opt.value ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-medium' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-normal'"
                 class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs text-left transition"
             >
                 <span x-text="opt.label"></span>

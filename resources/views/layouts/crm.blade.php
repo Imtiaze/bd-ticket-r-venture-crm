@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'bdtickets Call Center CRM' }}</title>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=inter:300,400,500,600&display=swap" rel="stylesheet" />
     <script>
         (function () {
             const saved = localStorage.getItem('crm_theme');
@@ -19,7 +21,7 @@
         [x-cloak] { display: none !important; }
     </style>
 </head>
-<body class="bg-[#F4F6FA] dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased min-h-screen flex transition-colors duration-150" x-data="crmShell()">
+<body class="font-sans font-normal bg-[#F4F6FA] dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased min-h-screen flex transition-colors duration-150" x-data="crmShell()">
     @php
         $user = auth()->user();
         $role = $user->primaryRoleName();
@@ -100,22 +102,23 @@
         class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 shrink-0 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 flex flex-col transition-all duration-200 ease-out border-r border-slate-200/80 dark:border-slate-800 shadow-xs"
     >
         <!-- Brand + Collapse Toggle -->
-        <div class="h-16 px-4 flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800">
+        <div :class="sidebarCollapsed ? 'justify-center px-2' : 'justify-between px-4'" class="h-16 flex items-center border-b border-slate-200/80 dark:border-slate-800">
             <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 overflow-hidden">
-                <span class="bg-[#E11D48] text-white font-extrabold text-sm w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm">bd</span>
+                <span class="bg-[#E11D48] text-white font-medium text-sm w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm">bd</span>
                 <div x-show="!sidebarCollapsed" x-transition.opacity.duration.150ms class="leading-tight whitespace-nowrap">
-                    <div class="text-sm font-bold text-slate-900 dark:text-white tracking-tight">bdtickets</div>
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Call Center CRM</div>
+                    <div class="text-sm font-medium text-slate-900 dark:text-white tracking-tight">bdtickets</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 font-normal">Call Center CRM</div>
                 </div>
             </a>
 
             <button
+                x-show="!sidebarCollapsed"
                 type="button"
                 @click="toggleCollapse()"
-                title="Toggle sidebar"
+                title="Collapse sidebar"
                 class="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
             >
-                <svg :class="sidebarCollapsed ? 'rotate-180' : ''" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/>
                 </svg>
             </button>
@@ -127,12 +130,12 @@
 
         <!-- Menu List -->
         <div class="flex-1 overflow-y-auto px-2.5 py-4 space-y-1">
-            <div x-show="!sidebarCollapsed" class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Workspace</div>
+            <div x-show="!sidebarCollapsed" class="px-3 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Workspace</div>
 
             @foreach($allowedMenus as $menuKey)
                 @if($menuKey === 'admin')
                     <div class="pt-3 mt-3 border-t border-slate-200/80 dark:border-slate-800" x-data="{ adminOpen: {{ request()->routeIs('crm.admin.*') ? 'true' : 'false' }} }">
-                        <div x-show="!sidebarCollapsed" class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Administration</div>
+                        <div x-show="!sidebarCollapsed" class="px-3 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Administration</div>
                         <button
                             type="button"
                             @click="sidebarCollapsed ? (toggleCollapse(), adminOpen = true) : (adminOpen = !adminOpen)"
@@ -178,7 +181,7 @@
                             <span x-show="!sidebarCollapsed" class="whitespace-nowrap truncate">{{ $menuLabels[$menuKey] ?? $menuKey }}</span>
                         </span>
                         @if($badgeCount > 0)
-                            <span x-show="!sidebarCollapsed" class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold shrink-0">{{ $badgeCount }}</span>
+                            <span x-show="!sidebarCollapsed" class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-normal shrink-0">{{ $badgeCount }}</span>
                         @endif
                     </a>
                 @else
@@ -193,7 +196,7 @@
                             </svg>
                             <span x-show="!sidebarCollapsed" class="whitespace-nowrap truncate">{{ $menuLabels[$menuKey] ?? $menuKey }}</span>
                         </span>
-                        <span x-show="!sidebarCollapsed" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-medium shrink-0">Soon</span>
+                        <span x-show="!sidebarCollapsed" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-normal shrink-0">Soon</span>
                     </div>
                 @endif
             @endforeach
@@ -202,11 +205,11 @@
         <!-- Sidebar Footer -->
         <div class="p-3 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/80">
             <div x-show="!sidebarCollapsed" class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
-                <span>Role: <strong class="text-slate-800 dark:text-slate-200">{{ $role }}</strong></span>
+                <span>Role: <span class="font-medium text-slate-800 dark:text-slate-200">{{ $role }}</span></span>
                 <span class="text-[10px] text-slate-400 dark:text-slate-500">Asia/Dhaka</span>
             </div>
             <div x-show="sidebarCollapsed" class="flex justify-center">
-                <span title="Role: {{ $role }}" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-300">{{ mb_substr($role, 0, 2) }}</span>
+                <span title="Role: {{ $role }}" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[10px] font-normal text-slate-700 dark:text-slate-300">{{ mb_substr($role, 0, 2) }}</span>
             </div>
         </div>
     </aside>
@@ -216,11 +219,23 @@
         <!-- Top Header -->
         <header class="sticky top-0 z-30 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-4 transition-colors duration-150">
             <div class="flex items-center gap-3">
+                <button
+                    x-show="sidebarCollapsed"
+                    x-cloak
+                    type="button"
+                    @click="toggleCollapse()"
+                    title="Expand sidebar"
+                    class="hidden lg:flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                >
+                    <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/>
+                    </svg>
+                </button>
                 <button type="button" @click="sidebarOpen = true" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <div>
-                    <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">{{ $title ?? 'Dashboard' }}</h1>
+                    <h1 class="text-base sm:text-lg font-medium text-slate-900 dark:text-white leading-tight">{{ $title ?? 'Dashboard' }}</h1>
                     <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">bdtickets Call Center Operations</p>
                 </div>
             </div>
@@ -231,7 +246,7 @@
                         type="button"
                         @click="toggleOnline()"
                         :class="isOnline ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30 hover:bg-emerald-100' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'"
-                        class="border px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-2"
+                        class="border px-3 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-2"
                     >
                         <span class="w-2 h-2 rounded-full" :class="isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'"></span>
                         <span x-text="isOnline ? 'Online · Active' : 'Offline · Go Online'"></span>
@@ -261,8 +276,8 @@
                         @click.outside="open = false"
                         class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
                     >
-                        <span class="w-7 h-7 rounded-full bg-[#0F1E3D] dark:bg-blue-600 text-white text-xs font-bold flex items-center justify-center">{{ $initials ?: 'U' }}</span>
-                        <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 hidden sm:inline">{{ $user->name }}</span>
+                        <span class="w-7 h-7 rounded-full bg-[#0F1E3D] dark:bg-blue-600 text-white text-xs font-normal flex items-center justify-center">{{ $initials ?: 'U' }}</span>
+                        <span class="text-xs font-normal text-slate-700 dark:text-slate-200 hidden sm:inline">{{ $user->name }}</span>
                         <svg :class="open ? 'rotate-180' : ''" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                     </button>
                     <div
@@ -277,7 +292,7 @@
                         class="absolute right-0 mt-2 w-52 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl py-1.5 z-40"
                     >
                         <div class="px-4 py-2 border-b border-slate-100 dark:border-slate-800">
-                            <p class="text-xs font-bold text-slate-900 dark:text-white">{{ $user->name }}</p>
+                            <p class="text-xs font-medium text-slate-900 dark:text-white">{{ $user->name }}</p>
                             <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ $user->username }} · {{ $role }}</p>
                         </div>
                         <button
@@ -325,25 +340,25 @@
         @keydown.escape.window="pwModal = false"
     >
         <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md p-6" @click.outside="pwModal = false">
-            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Change Password</h3>
+            <h3 class="text-base font-medium text-slate-900 dark:text-white mb-1">Change Password</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Update your CRM account password.</p>
             <form @submit.prevent="submitPassword()" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Old Password <span class="text-rose-600">*</span></label>
+                    <label class="block text-xs font-normal text-slate-700 dark:text-slate-300 mb-1">Old Password <span class="text-rose-600">*</span></label>
                     <input type="password" x-model="pw.current_password" required class="w-full rounded-xl border-slate-200 text-sm focus:border-blue-500 focus:ring-blue-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">New Password <span class="text-rose-600">*</span></label>
+                    <label class="block text-xs font-normal text-slate-700 dark:text-slate-300 mb-1">New Password <span class="text-rose-600">*</span></label>
                     <input type="password" x-model="pw.password" required minlength="6" class="w-full rounded-xl border-slate-200 text-sm focus:border-blue-500 focus:ring-blue-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Confirm Password <span class="text-rose-600">*</span></label>
+                    <label class="block text-xs font-normal text-slate-700 dark:text-slate-300 mb-1">Confirm Password <span class="text-rose-600">*</span></label>
                     <input type="password" x-model="pw.password_confirmation" required minlength="6" class="w-full rounded-xl border-slate-200 text-sm focus:border-blue-500 focus:ring-blue-500">
                 </div>
                 <p x-show="pwError" x-text="pwError" class="text-xs text-rose-600 font-medium"></p>
                 <div class="flex justify-end gap-2 pt-3">
-                    <button type="button" @click="pwModal = false" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</button>
-                    <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white">Save Password</button>
+                    <button type="button" @click="pwModal = false" class="px-4 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700">Cancel</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-medium rounded-xl bg-blue-600 hover:bg-blue-700 text-white">Save Password</button>
                 </div>
             </form>
         </div>
