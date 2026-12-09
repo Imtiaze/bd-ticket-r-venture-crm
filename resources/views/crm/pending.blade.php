@@ -61,15 +61,15 @@
         </div>
 
         <!-- Persistent Filters Bar -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
                 <!-- Multi-Select Service Type -->
-                <div class="md:col-span-4 relative" @click.outside="svcOpen = false">
-                    <label class="block text-xs font-normal text-slate-700 mb-1.5">Service Type (Multi-select)</label>
+                <div class="md:col-span-3 relative" @click.outside="svcOpen = false">
+                    <label class="block text-xs font-normal text-slate-600 dark:text-slate-400 mb-1.5 truncate">Service Type (Multi-select)</label>
                     <button
                         type="button"
                         @click="svcOpen = !svcOpen"
-                        class="w-full flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white px-3.5 py-2.5 text-sm text-left transition"
+                        class="cursor-pointer w-full h-9 flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900 hover:bg-white dark:hover:bg-slate-800 px-3 text-sm text-left transition"
                     >
                         <span class="truncate text-slate-700 font-normal" x-text="serviceFilterLabel()"></span>
                         <svg :class="svcOpen ? 'rotate-180' : ''" class="w-4 h-4 text-slate-400 transition-transform duration-150 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
@@ -99,7 +99,7 @@
 
                 <!-- Status Select -->
                 <div class="md:col-span-3">
-                    <label class="block text-xs font-normal text-slate-700 mb-1.5">Status</label>
+                    <label class="block text-xs font-normal text-slate-600 dark:text-slate-400 mb-1.5 truncate">Status</label>
                     <x-ui.select
                         model="filters.status"
                         placeholder="All (Not Solved + Ongoing)"
@@ -112,19 +112,19 @@
                 </div>
 
                 <!-- Search -->
-                <div class="md:col-span-4">
-                    <label class="block text-xs font-normal text-slate-700 mb-1.5">Search (Ticket ID / MSISDN / Account No / Case)</label>
+                <div class="md:col-span-5">
+                    <label class="block text-xs font-normal text-slate-600 dark:text-slate-400 mb-1.5 truncate">Search (Ticket ID / MSISDN / Account No / Case)</label>
                     <input
                         type="text"
                         x-model="filters.q"
                         @input.debounce.300ms="saveAndFetch(1)"
                         placeholder="Type to search..."
-                        class="w-full rounded-xl border-slate-200 bg-slate-50/50 focus:bg-white text-sm"
+                        class="w-full h-9 px-3 rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900 focus:bg-white dark:focus:bg-slate-800 text-sm placeholder:text-slate-400/80 placeholder:font-light"
                     >
                 </div>
 
                 <div class="md:col-span-1">
-                    <button type="button" @click="clearFilters()" class="w-full py-2.5 px-3 border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium rounded-xl">
+                    <button type="button" @click="clearFilters()" class="cursor-pointer w-full h-9 px-3 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium rounded-xl transition flex items-center justify-center">
                         Clear
                     </button>
                 </div>
